@@ -1,0 +1,607 @@
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@font-face {
+  font-family: 'EvilEmpire';
+  src: url('/frontend/images/EvilEmpire-lx5R0.ttf') format('truetype');
+  font-display: swap;
+}
+
+body {
+  background: url('/frontend/images/bricks.png');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  height: 100vh;
+  font-family: 'EvilEmpire', sans-serif;
+  letter-spacing: 3px;
+}
+
+.game {
+  /* border: 2px solid black ; */
+  /* padding-top: 90px; */
+  position: relative;
+  display: flex;
+  height: 100vh;
+}
+
+.board {
+  width: 35%;
+  /* height: 100vh; */
+  margin-left: auto;
+  margin-right: auto;
+  /* position: relative; */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  /* z-index: 1; */
+
+  /* 🔥 Professional UI changes */
+  /* background: linear-gradient(180deg, #4f6e4d 0%, #648864 100%); */
+  border-radius: 18px;
+  /* padding: 25px 20px; */
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.45),
+    inset 0 0 23px rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(4px);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+
+  /* spacing with player section */
+  box-sizing: border-box;
+}
+
+.player {
+  width: 65%;
+  height: 100vh;
+  /* border: 2px solid forestgreen; */
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  /* keep player near bottom */
+  position: relative;
+  /* key line — anchor child’s absolute position */
+  overflow: hidden;
+  /* prevent player from escaping */
+}
+
+#player {
+  width: 200px;
+  position: absolute;
+  bottom: 0;
+  /* stick to bottom */
+  left: 50%;
+  /* start roughly in the center */
+  transform: translateX(-50%);
+  /* perfectly center horizontally */
+}
+
+.bullet {
+  position: absolute;
+  width: 4px;
+  height: 15px;
+  background-color: grey;
+  border-radius: 2px;
+  z-index: 10;
+}
+
+.enemy {
+  position: absolute;
+  width: 75px;
+  height: 85px;
+  transition: transform 0.1s;
+  z-index: 5;
+}
+
+.lives,
+.time,
+.score {
+  display: flex;
+  justify-content: center;
+  /* gap: 6px; */
+  /* margin-top: 8px; */
+}
+
+
+.try,
+.try2 {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin: auto;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3% 8% 3% 8%;
+
+  /* border: 2px solid red; */
+}
+
+.try2 {
+  width: 192px;
+}
+
+.pixel-heart {
+  width: 60px;
+  height: 60px;
+  /* image-rendering: pixelated; preserves blocky look */
+}
+
+.labels {
+  /* display: inline-block;
+  size: 90px;
+  border: 2px solid green; */
+
+  display: inline-flex;
+  /* gap: 50px; */
+  font-size: 1.4rem;
+  /* padding-top: 30px; */
+  padding-bottom: 10px;
+  vertical-align: middle;
+  color: white;
+}
+/* 
+#Slabel {
+  font-size: 1.4rem;
+  gap: 10px;
+  padding-right: 15px;
+} */
+
+.value,
+.Tvalue {
+  color: gray;
+  font-size: 1.4rem;
+  font-weight: bolder;
+}
+
+.Tvalue {
+  font-size: 1.8rem;
+}
+
+.castle-container {
+  display: grid;
+  grid-template-columns: repeat(5, 90px);
+  grid-template-rows: repeat(5, 60px);
+  width: 450px;
+  height: 300px;
+  justify-content: center;
+  align-items: center;
+  margin: 20px auto;
+  position: relative;
+
+  margin-top: auto;
+  /* ⬅ pushes it to the bottom */
+  margin-bottom: 0;
+  /* optional */
+
+}
+
+.castle-block {
+  width: 90px;
+  height: 60px;
+  background-image: url('images/castle.png');
+  background-size: 450px 300px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  /* smooth fade-in */
+}
+
+#game-over,
+#won,
+#score-controls,
+#name,
+#error-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: black;
+  padding: 20px;
+  border: 3px solid gray;
+  border-radius: 15px;
+  color: white;
+  text-align: center;
+  z-index: 200;
+  display: none;
+}
+
+#error-container {
+  display: block;
+}
+
+a {
+  text-decoration: none;
+}
+
+#game-over button,
+#won button,
+#name button , #score-controls button, #prev{
+  background-color: gray;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+  font-family: 'EvilEmpire', sans-serif;
+  letter-spacing: 2px;
+}
+
+#name button {
+  margin-top: 5px;
+}
+
+#game-over button:hover,
+#won button:hover,
+#name button {
+  background: #687a6c;
+}
+
+/* 🔘 Menu button in top-right */
+.menu-button {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 28px;
+  cursor: pointer;
+  color: white;
+  z-index: 100;
+  /* background: rgba(0, 0, 0, 0.5); */
+  padding: 6px 10px;
+  border-radius: 8px;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+/* .menu-button:hover {
+  background: gray;
+} */
+
+/* 🧭 Pause menu overlay */
+#pause-menu {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.9);
+  padding: 25px;
+  border: 3px solid gray;
+  border-radius: 12px;
+  text-align: center;
+  color: white;
+  z-index: 200;
+  display: none;
+}
+
+#pause-menu button {
+  display: block;
+  margin: 10px auto;
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: gray;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'EvilEmpire', sans-serif;
+  letter-spacing: 1px;
+}
+
+#pause-menu button:hover {
+  background-color: #687a6c;
+}
+
+#scoreboard {
+  font-family: 'Courier New', Courier, monospace;
+  margin: 15px auto;   /* ⬅ centers table */
+  border-collapse: collapse;
+  color: white;
+}
+
+#scoreboard th,
+#scoreboard td {
+  text-align: center;
+  padding: 8px 14px;
+}
+
+#scoreboard th {
+  border-bottom: 2px solid gray;
+  font-size: 1.1rem;
+}
+
+#scoreboard td {
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+#scoreboard tr:last-child td {
+  border-bottom: none;
+}
+
+#score-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* ⬅ centers children */
+}
+
+#name-error , #length-error{
+  color: #990000;
+  display: none;
+  font-size: 0.9rem;
+}
+
+#error img {
+  width: 80%;
+}
+
+#error h3 {
+  color: #990000;
+  font-size: 1.4rem;
+}
+
+/* --------------------------
+   DEFAULT (Laptops / Tablets)
+   = Option B
+--------------------------- */
+
+
+
+/* --------------------------
+   MOBILE  — Option A
+   Stack vertically
+   Trigger: screen width ≤ 768px
+--------------------------- */
+
+@media (max-width: 699px) {
+
+  .game {
+    flex-direction: column;      /* stack vertically */
+    height: auto;
+  }
+
+  .player {
+    width: 100%;
+    height: 60vh;                /* shrink player area */
+  }
+
+  #player {
+    width: 150px;                /* scale player image */
+  }
+
+  .board {
+    width: 100%;
+    height: auto;
+    padding: 20px 0;
+    margin-top: 10px;
+
+    /* strengthen mobile readability */
+    border-radius: 12px;
+    box-shadow:
+      0 6px 14px rgba(0,0,0,0.35),
+      inset 0 0 18px rgba(255,255,255,0.35);
+  }
+
+  /* Castle grid responsiveness */
+  .castle-container {
+    transform: scale(0.8);       /* shrink */
+    transform-origin: top center;
+    margin-top: 10px;
+  }
+
+  /* score/lives/time wrapping nicely */
+  .try, .try2 {
+    width: 80%;
+    padding: 15px;
+  }
+
+  .labels {
+    font-size: 1.2rem;
+  }
+
+  .value, .Tvalue {
+    font-size: 1.4rem;
+  }
+
+  .pixel-heart {
+    width: 45px;
+    height: 45px;
+  }
+}
+
+/* --------------------------
+   EXTRA SMALL MOBILE (≤ 450px)
+--------------------------- */
+
+@media (max-width: 400px) {
+
+  #player {
+    width: 120px;
+  }
+
+  .castle-container {
+    transform: scale(0.65);
+  }
+
+  .pixel-heart {
+    width: 38px;
+    height: 38px;
+  }
+
+  .try, .try2 {
+    width: 90%;
+  }
+
+  .labels {
+    font-size: 1rem;
+  }
+
+}
+
+/* -----------------------------------------
+   EXTRA LARGE SCREENS (≥ 1440px)
+   Scale UI up
+------------------------------------------ */
+@media (min-width: 1440px) {
+
+  .player {
+    width: 70%;               /* give player more space */
+  }
+
+  #player {
+    width: 260px;             /* make player image bigger */
+  }
+
+  .board {
+    height: 100vh;
+    transform-origin: top center;
+  }
+
+  .try, .try2 {
+    padding: 4% 9%;
+    transform: scale(1.1);
+  }
+
+  .labels {
+    font-size: 1.6rem;
+  }
+
+  .value,
+  .Tvalue {
+    font-size: 1.8rem;
+  }
+
+  .pixel-heart {
+    width: 75px;
+    height: 75px;
+  }
+
+  /* Castle grows */
+  .castle-container {
+    transform: scale(1);
+    transform-origin: top center;
+  }
+
+  .enemy {
+    width: 95px;
+    height: 105px;
+  }
+
+  .bullet {
+    height: 20px;
+  }
+
+  #pause-menu {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  #game-over, #won {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+/* --------------------------
+   ULTRA-WIDE SCREENS (2560px+)
+   Make elements much larger
+--------------------------- */
+@media (min-width: 2560px) {
+
+  .player {
+    width: 70%;
+  }
+
+  #player {
+    width: 380px;         /* Bigger character */
+  }
+
+  .enemy {
+    width: 150px;
+    height: 170px;
+  }
+
+  .bullet {
+    width: 8px;
+    height: 30px;
+  }
+
+  .board {
+    width: 40%;
+    padding: 50px 20px;
+    border-radius: 30px;
+    box-shadow:
+      0 16px 40px rgba(0,0,0,0.6),
+      inset 0 0 40px rgba(255,255,255,0.5);
+  }
+
+  /* Try boxes */
+  .try, .try2 {
+    width: 70%;
+    padding: 30px 30px;
+    border-radius: 25px;
+    margin: 75px 0;
+  }
+
+  .labels {
+    font-size: 2.4rem;
+  }
+
+  .value,
+  .Tvalue {
+    font-size: 2.4rem;
+  }
+
+  .Tvalue {
+    font-size: 3rem;
+  }
+
+  .pixel-heart {
+    width: 100px;
+    height: 100px;
+  }
+
+  /* Castle (bottom graphics) */
+  .castle-container {
+    transform: scale(1.6);
+    /* margin-top: 40px; */
+    margin-bottom: 160px;
+  }
+
+  /* Popup Windows */
+  #game-over,
+  #won {
+    padding: 40px;
+    border-radius: 25px;
+    font-size: 1.8rem;
+  }
+
+  #game-over button,
+  #won button {
+    padding: 20px 40px;
+    font-size: 1.6rem;
+    border-radius: 12px;
+  }
+
+  /* Pause Menu */
+  #pause-menu {
+    padding: 45px;
+    border-radius: 25px;
+  }
+
+  #pause-menu button {
+    padding: 18px 40px;
+    font-size: 1.6rem;
+    border-radius: 12px;
+  }
+
+  /* Menu button */
+  .menu-button {
+    font-size: 50px;
+    padding: 12px 20px;
+    border-radius: 15px;
+  }
+}
+

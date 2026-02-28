@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Castle defender</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+</head>
+
+<body>
+    <div id="name">
+        <h2>Please enter your name <br> to start the game!</h2>
+
+        <form id="nameForm">
+            <input type="text" id="playerName" placeholder="John" >
+
+        <p id="name-error">Where is your name! 😡</p>
+        <p id="length-error">A valid name please! 😡</p>
+            <button id="start">Start</button>
+        </form>
+
+
+
+    </div>
+
+    <div id="score-controls">
+        <p id="perc"></p>
+        <button id="prev-page">Previous</button>
+        <span id="page-info">Page 1 / ?</span>
+        <button id="next-page">Next</button>
+
+        <table id="scoreboard"></table>
+
+        <br>
+        <button id="close-scoreboard">Close</button>
+    </div>
+
+    <div class="game">
+
+        <div class="player">
+            <img id="player" src="/frontend/images/player.png">
+        </div>
+
+        <div id="pause-menu">
+            <h2>Paused</h2>
+            <button id="continue-btn">Continue</button>
+            <button id="restart-btn">Restart</button>
+        </div>
+
+        <div class="board">
+            <div class="menu-button">☰</div>
+
+            <div class="try2">
+                <span class="labels">Score</span>
+                <div class="score"></div>
+            </div>
+
+            <div class="try">
+                <span class="labels">Lives</span>
+                <div class="lives"></div>
+            </div>
+
+            <div class="try2">
+                <span class="labels">Time</span>
+                <div class="time"></div>
+            </div>
+
+            <div class="castle-container"></div>
+        </div>
+    </div>
+
+    <div id="won">
+        <h2>VICTORY!</h2>
+        <P>Final score: <span id="final">0</span></P>
+        <button onclick="location.reload()">Play again</button>
+        <button class="scoreboard-btn">Scoreboard</button>
+    </div>
+
+    <div id="game-over">
+        <h2>GAME OVER!</h2>
+        <P>Final score: <span id="final-score">0</span></P>
+        <button onclick="location.reload()">Play again</button>
+        <button class="scoreboard-btn">Scoreboard</button>
+    </div>
+
+    <script src="/frontend/animation.js"></script>
+</body>
+
+</html>
