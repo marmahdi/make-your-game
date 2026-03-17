@@ -1,4 +1,3 @@
-// Get the element you want to move
 const element = document.getElementById('player');
 const container = document.querySelector('.player');
 const gameContainer = document.querySelector('.game');
@@ -13,19 +12,10 @@ function nameF() {
   const nameField = document.getElementById('name');
   nameField.style.display = 'block';
   isName = true;
-
-  // document.querySelector('#start').addEventListener('click', () => {
-  //   isName = false;
-  //   document.getElementById('name').style.display = 'none';
-  //   // start only once
-  //   startTimer();
-  //   // optionally hide the name input, etc.
-  // });
 }
 
 nameF();
 let playerName = "";
-// if (isName === false) startTimer();
 
 document.getElementById('nameForm').addEventListener('submit', async function (e) {
     e.preventDefault(); 
@@ -34,14 +24,6 @@ document.getElementById('nameForm').addEventListener('submit', async function (e
     const error = document.getElementById('name-error');
     const error2 = document.getElementById('length-error');
 
-    // Send to Go backend
-    // await fetch("/api", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    //     body: `playerName=${encodeURIComponent(playerName)}&score=${score}`
-    // });
-
-    // Hide popup + start game
     if (playerName == "" ){
       document.getElementById('name').style.display = 'block';
       error.style.display = 'block';
@@ -71,7 +53,7 @@ document.getElementById('continue-btn').addEventListener('click', () => {
 });
 
 document.getElementById('restart-btn').addEventListener('click', () => {
-  location.reload(); // quick and easy restart
+  resetGame();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -84,9 +66,24 @@ let x = container.clientWidth / 2;
 const movementAmount = 10;
 let isPaused = false;
 
+let lastShotTime = 0;
+let lastFrameTime = 0;
+const FIRE_RATE = 250;
+
+let bullets = [];
+let enemies = [];
+
+let lastSpawn = performance.now();
+const spawnInterval = 1500;
+
+let fpsCounter = document.querySelector('.fps-counter');
+
+let frameCount = 0;
+let fpsTimeAccumulator = 0;
+let currentFPS = 0;
+
 function updateLives() {
   livesContainer.innerHTML = ' ';
-  // heart.src = 'images/broken_heart.png';
   
   for (let i = 0; i < lives; i++) {
     const heart = document.createElement('img');
@@ -95,8 +92,7 @@ function updateLives() {
     livesContainer.appendChild(heart);
   }
 
-  // Draw lost lives → broken heart
-  const lostLives = 3 - lives;  // assuming max lives = 3
+  const lostLives = 3 - lives;
   for (let i = 0; i < lostLives; i++) {
     const broken = document.createElement('img');
     broken.src = '/frontend/images/broken_heart.png';
@@ -109,80 +105,43 @@ updateLives();
 
 // TIMER ---------------------------------------------------------------
 
-// let timerInterval;
-// let totalSeconds = 0;
-// // nameF();
-
-
-let lastTimerTime = null;
+let timerInterval;
 let totalSeconds = 0;
-let timerRunning = false;
+timerContainer.innerHTML = `<span class="Tvalue">00:00</span>`;
 
-if (totalSeconds === 0) {
-  timerContainer.innerHTML = `<span class="Tvalue">00:00</span>`;
-}
-
-function timerLoop(timestamp) {
-  if (!timerRunning || isPaused || isVictory || isGameOver || isName) {
-    lastTimerTime = timestamp;
-    requestAnimationFrame(timerLoop);
-    return;
+function startTimer() {
+  if (totalSeconds === 0) {
+    timerContainer.innerHTML = `<span class="Tvalue">00:00</span>`;
   }
 
-  if (lastTimerTime == null) lastTimerTime = timestamp;
+  timerInterval = setInterval(() => {
+    if (lives <= 0) {
+      clearInterval(timerInterval);
+      return;
+    }
 
-  const delta = timestamp - lastTimerTime;
-
-  if (delta >= 1000) {
     totalSeconds++;
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
+
     timerContainer.innerHTML =
-      `<span class="Tvalue">${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}</span>`;
-    
-    lastTimerTime = timestamp;
-  }
-
-  requestAnimationFrame(timerLoop);
-}
-requestAnimationFrame(timerLoop);
-
-
-function startTimer() {
-  timerRunning = true;
+      `<span class="Tvalue">${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}</span>`;
+  }, 1000);
 }
 
 function stopTimer() {
-  timerRunning = false;
+  clearInterval(timerInterval);
 }
-
-
-// function startTimer() {
-//   if (timerInterval) return;   // ⬅️ Prevent multiple intervals
-
-//   timerInterval = setInterval(() => {
-//     if (lives <= 0) {
-//       clearInterval(timerInterval);
-//       timerInterval = null;
-//       return;
-//     }
-
-//     totalSeconds++;
-//     const minutes = Math.floor(totalSeconds / 60);
-//     const seconds = totalSeconds % 60;
-//     timerContainer.innerHTML =
-//       `<span class="Tvalue">${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}</span>`;
-//   }, 1000);
-// }
-
-// function stopTimer() {
-//   clearInterval(timerInterval);
-//   timerInterval = null;  // ⬅️ Important!
-// }
 
 // PLAYER INPUT --------------------------------------------------------
 
 document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    if (isGameOver || isVictory) return;
+    isPaused ? resumeGame() : pauseGame();
+    return;
+  }
+
   if (isVictory || isPaused || isGameOver || isName) return;
   const containerWidth = container.clientWidth;
 
@@ -193,7 +152,7 @@ document.addEventListener('keydown', (event) => {
     case 'ArrowRight':
       x = Math.min(containerWidth - 40, x + movementAmount);
       break;
-    case ' ': // SPACEBAR
+    case ' ':
       shoot();
       break;
   }
@@ -217,51 +176,7 @@ function shoot() {
 
   gameContainer.appendChild(bullet);
 
-  moveBullet(bullet);
-}
-
-function moveBullet(bullet) {
-  const speed = 8; 
-  let lastTime = performance.now();
-
-  function update(now) {
-    const dt = now - lastTime;
-    lastTime = now;
-
-    let top = parseInt(bullet.style.top);
-    bullet.style.top = `${top - speed}px`;
-
-    // collision
-    const enemies = document.querySelectorAll('.enemy');
-    for (let enemy of enemies) {
-      if (checkCollision(bullet, enemy)) {
-        if (enemy.dataset.type === 'threat') {
-          bullet.remove();
-          if (enemy.fallInterval) enemy.fallInterval.active = false;
-          enemy.remove();
-          score += 10;
-          castleBlocks++;
-          updateCastle();
-        } else {
-          bullet.remove();
-          enemy.remove();
-          if (score > 5) score -= 5;
-          if (castleBlocks > 0) castleBlocks--;
-          updateCastle();
-        }
-        scoreContainer.innerHTML = `<span class="Tvalue">${score}</span>`;
-        return;
-      }
-    }
-
-    if (top < 0) {
-      bullet.remove();
-      return;
-    }
-
-    requestAnimationFrame(update);
-  }
-  requestAnimationFrame(update);
+  bullets.push(bullet);
 }
 
 // ENEMIES -------------------------------------------------------------
@@ -275,31 +190,22 @@ const enemyImages = [
   "/frontend/images/patch2.png"
 ];
 
-let lastSpawn = performance.now();
-const spawnInterval = 1500;
+function createEnemy() {
+  const enemy = document.createElement('img');
+  const randomImage = enemyImages[Math.floor(Math.random() * enemyImages.length)];
 
-function spawnEnemiesRAF(now) {
-  if (!isVictory && !isPaused && !isGameOver && !isName) {
-    if (now - lastSpawn >= spawnInterval) {
-      lastSpawn = now;
+  enemy.src = randomImage;
+  enemy.classList.add('enemy');
+  enemy.dataset.type = randomImage.includes('patch') ? 'patch' : 'threat';
 
-      const enemy = document.createElement('img');
-      const randomImage = enemyImages[Math.floor(Math.random() * enemyImages.length)];
-      enemy.src = randomImage;
-      enemy.classList.add('enemy');
+  const gameWidth = container.clientWidth;
+  const randomX = Math.random() * (gameWidth - 60);
 
-      enemy.dataset.type = randomImage.includes('patch') ? 'patch' : 'threat';
+  enemy.style.left = `${randomX}px`;
+  enemy.style.top = `0px`;
 
-      const gameWidth = container.clientWidth;
-      const randomX = Math.random() * (gameWidth - 60);
-      enemy.style.left = `${randomX}px`;
-      enemy.style.top = `0px`;
-
-      container.appendChild(enemy);
-      moveEnemy(enemy);
-    }
-  }
-  requestAnimationFrame(spawnEnemiesRAF);
+  container.appendChild(enemy);
+  enemies.push(enemy);
 }
 
 if (score == 0) {
@@ -325,7 +231,6 @@ function moveEnemy(enemy) {
     let top = parseInt(enemy.style.top);
     enemy.style.top = `${top + fallSpeed}px`;
 
-    // collision with player
     if (checkCollision(enemy, element)) {
       if (enemy.dataset.type === 'threat') {
         lives--;
@@ -363,10 +268,6 @@ function moveEnemy(enemy) {
   requestAnimationFrame(update);
 }
 
-// START ENEMY LOOP & TIMER
-requestAnimationFrame(spawnEnemiesRAF);
-// startTimer();
-
 // COLLISION ------------------------------------------------------------
 
 function checkCollision(el1, el2) {
@@ -393,7 +294,7 @@ for (let r = 0; r < rows; r++) {
   for (let c = 0; c < cols; c++) {
     const block = document.createElement('div');
     block.classList.add('castle-block');
-    block.style.backgroundPosition = `-${c * 90}px -${r * 60}px`;
+    block.style.backgroundPosition = `${(c / (cols - 1)) * 100}% ${(r / (rows - 1)) * 100}%`;
     castleContainer.appendChild(block);
   }
 }
@@ -475,7 +376,186 @@ function resumeGame() {
   document.getElementById('pause-menu').style.display = 'none';
 }
 
-// Pause game automatically when tab is hidden
+function resetGame() {
+
+  stopTimer();
+  isPaused = false;
+  isGameOver = false;
+  isVictory = false;
+  gameResult = null;
+
+  score = 0;
+  lives = 3;
+  castleBlocks = 0;
+  totalSeconds = 0;
+
+  bullets.forEach(b => b.remove());
+  enemies.forEach(e => e.remove());
+
+  bullets = [];
+  enemies = [];
+
+  lastSpawn = performance.now();
+  lastFrameTime = 0;
+  nextFrameTime = 0;
+
+  frameCount = 0;
+  fpsTimeAccumulator = 0;
+  currentFPS = 0;
+
+  x = container.clientWidth / 2;
+  element.style.left = `${x}px`;
+
+  document.getElementById('won').style.display = 'none';
+  document.getElementById('game-over').style.display = 'none';
+  document.getElementById('pause-menu').style.display = 'none';
+  document.getElementById('score-controls').style.display = 'none';
+
+  scoreContainer.innerHTML = `<span class="Tvalue">0</span>`;
+  timerContainer.innerHTML = `<span class="Tvalue">00:00</span>`;
+
+  updateLives();
+  updateCastle();
+
+  isName = false;
+
+  startTimer();
+
+  requestAnimationFrame(gameLoop);
+}
+
+const TARGET_FPS = 60;
+const FRAME_DURATION = 1000 / TARGET_FPS;
+let nextFrameTime = 0;
+
+function gameLoop(now) {
+  
+  if (!lastFrameTime) lastFrameTime = now;
+  if (!nextFrameTime) nextFrameTime = now;
+
+  if (now < nextFrameTime) {
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  nextFrameTime += FRAME_DURATION;
+
+  if (nextFrameTime < now) {
+    nextFrameTime = now + FRAME_DURATION;
+  }
+
+  const delta = now - lastFrameTime;
+  lastFrameTime = now;
+
+  frameCount++;
+  fpsTimeAccumulator += delta;
+
+  if (fpsTimeAccumulator >= 1000) {
+    currentFPS = Math.min(frameCount, 60);
+    fpsCounter.textContent = `FPS: ${currentFPS}`;
+    frameCount = 0;
+    fpsTimeAccumulator = 0;
+  }
+
+  if (isGameOver || isVictory) return;
+
+  if (!isPaused && !isName) {
+    const bulletSpeed = 0.5 * delta;
+    const enemySpeed = 0.1 * delta;
+
+    let bulletsToRemove = new Set();
+    let enemiesToRemove = new Set();
+
+    bullets.forEach(bullet => {
+      let top = parseFloat(bullet.style.top);
+      bullet.style.top = `${top - bulletSpeed}px`;
+
+      if (top < 0) {
+        bulletsToRemove.add(bullet);
+        return;
+      }
+
+      enemies.forEach(enemy => {
+        const enemyTop = parseFloat(enemy.style.top);
+        if (Math.abs(enemyTop - top) < 50) {
+          if (checkCollision(bullet, enemy)) {
+            if (enemy.dataset.type === 'threat') {
+              score += 10;
+              castleBlocks++;
+            } else {
+              if (score > 5) score -= 5;
+              if (castleBlocks > 0) castleBlocks--;
+            }
+
+            updateCastle();
+            scoreContainer.innerHTML = `<span class="Tvalue">${score}</span>`;
+
+            bulletsToRemove.add(bullet);
+            enemiesToRemove.add(enemy);
+          }
+        }
+      });
+    });
+
+    enemies.forEach(enemy => {
+      let top = parseFloat(enemy.style.top);
+      enemy.style.top = `${top + enemySpeed}px`;
+
+      if (checkCollision(enemy, element)) {
+        if (enemy.dataset.type === 'threat') {
+          lives--;
+          updateLives();
+          if (lives === 0) gameOver();
+        } else {
+          score += 5;
+          castleBlocks++;
+          updateCastle();
+          scoreContainer.innerHTML = `<span class="Tvalue">${score}</span>`;
+        }
+
+        enemiesToRemove.add(enemy);
+        return;
+      }
+
+      if (top > container.clientHeight) {
+        if (enemy.dataset.type === 'threat') {
+          lives--;
+          updateLives();
+          if (lives === 0) gameOver();
+        }
+        enemiesToRemove.add(enemy);
+      }
+    });
+
+    bullets.forEach(b => {
+      if (bulletsToRemove.has(b)) {
+        b.remove();
+      }
+    });
+    enemies.forEach(e => {
+      if (enemiesToRemove.has(e)) {
+        e.remove();
+      }
+    });
+    bullets = bullets.filter(b => !bulletsToRemove.has(b));
+    enemies = enemies.filter(e => !enemiesToRemove.has(e));
+
+    if (now - lastSpawn >= spawnInterval) {
+      lastSpawn = now;
+      createEnemy();
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+if (score == 0) {
+  scoreContainer.innerHTML = `<span class=Tvalue>0</span>`
+}
+// -------------------------------------------------
+
+requestAnimationFrame(gameLoop);
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (!isPaused && !isVictory && !isGameOver && !isName) {
@@ -508,9 +588,8 @@ function ordinal(n) {
 
 function renderPlayers(players, page, totalPages) {
     const table = document.getElementById("scoreboard");
-    table.innerHTML = ""; // clear previous data
+    table.innerHTML = "";
 
-    // Table header
     table.innerHTML += `<tr>
         <th>Rank</th>
         <th>Name</th>
@@ -518,7 +597,6 @@ function renderPlayers(players, page, totalPages) {
         <th>Time</th>
     </tr>`;
 
-    // Player rows
     players.forEach(p => {
         table.innerHTML += `<tr>
             <td>${ordinal(p.Rank)}</td>
@@ -531,7 +609,6 @@ function renderPlayers(players, page, totalPages) {
     const currentPlayer = players.find(p => p.id === playerId);
     const percPlayer = players.find(p => p.id === playerId)?.percentile;
 
-    // Update page info
     document.getElementById("page-info").textContent = `Page ${page} / ${totalPages}`;
 
     if (currentPlayer) {
@@ -559,20 +636,16 @@ document.getElementById("next-page").addEventListener("click", async () => {
 
 document.querySelectorAll(".scoreboard-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-        // Hide end screens
         document.getElementById("won").style.display = "none";
         document.getElementById("game-over").style.display = "none";
 
-        // Show scoreboard UI
         document.getElementById("score-controls").style.display = "block";
 
-        // currentPage = 1;
         fetchPlayers(currentPage);
     });
 });
 
 document.getElementById("close-scoreboard").addEventListener("click", () => {
-    // Restore correct end screen
     if (gameResult === "win") {
         document.getElementById("won").style.display = "block";
     } else if (gameResult === "lose") {

@@ -21,8 +21,6 @@ body {
 }
 
 .game {
-  /* border: 2px solid black ; */
-  /* padding-top: 90px; */
   position: relative;
   display: flex;
   height: 100vh;
@@ -30,53 +28,38 @@ body {
 
 .board {
   width: 35%;
-  /* height: 100vh; */
   margin-left: auto;
   margin-right: auto;
-  /* position: relative; */
   display: flex;
   flex-direction: column;
   align-items: center;
   height: 100vh;
-  /* z-index: 1; */
-
-  /* 🔥 Professional UI changes */
-  /* background: linear-gradient(180deg, #4f6e4d 0%, #648864 100%); */
   border-radius: 18px;
-  /* padding: 25px 20px; */
   box-shadow:
     0 8px 20px rgba(0, 0, 0, 0.45),
     inset 0 0 23px rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(4px);
   border: 2px solid rgba(255, 255, 255, 0.15);
 
-  /* spacing with player section */
   box-sizing: border-box;
 }
 
 .player {
   width: 65%;
   height: 100vh;
-  /* border: 2px solid forestgreen; */
   display: flex;
   justify-content: center;
   align-items: end;
-  /* keep player near bottom */
   position: relative;
-  /* key line — anchor child’s absolute position */
   overflow: hidden;
-  /* prevent player from escaping */
 }
 
 #player {
   width: 200px;
   position: absolute;
   bottom: 0;
-  /* stick to bottom */
   left: 50%;
-  /* start roughly in the center */
   transform: translateX(-50%);
-  /* perfectly center horizontally */
 }
 
 .bullet {
@@ -101,8 +84,6 @@ body {
 .score {
   display: flex;
   justify-content: center;
-  /* gap: 6px; */
-  /* margin-top: 8px; */
 }
 
 
@@ -120,7 +101,6 @@ body {
   align-items: center;
   padding: 3% 8% 3% 8%;
 
-  /* border: 2px solid red; */
 }
 
 .try2 {
@@ -130,28 +110,15 @@ body {
 .pixel-heart {
   width: 60px;
   height: 60px;
-  /* image-rendering: pixelated; preserves blocky look */
 }
 
 .labels {
-  /* display: inline-block;
-  size: 90px;
-  border: 2px solid green; */
-
   display: inline-flex;
-  /* gap: 50px; */
   font-size: 1.4rem;
-  /* padding-top: 30px; */
   padding-bottom: 10px;
   vertical-align: middle;
   color: white;
 }
-/* 
-#Slabel {
-  font-size: 1.4rem;
-  gap: 10px;
-  padding-right: 15px;
-} */
 
 .value,
 .Tvalue {
@@ -165,31 +132,28 @@ body {
 }
 
 .castle-container {
+  width: 90%;
+  max-width: 450px;
+  aspect-ratio: 3 / 2;
+
   display: grid;
-  grid-template-columns: repeat(5, 90px);
-  grid-template-rows: repeat(5, 60px);
-  width: 450px;
-  height: 300px;
-  justify-content: center;
-  align-items: center;
-  margin: 20px auto;
-  position: relative;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
 
+  margin: 0 auto;
   margin-top: auto;
-  /* ⬅ pushes it to the bottom */
-  margin-bottom: 0;
-  /* optional */
-
+  overflow: hidden;
 }
 
 .castle-block {
-  width: 90px;
-  height: 60px;
+  width: 100%;
+  height: 100%;
   background-image: url('images/castle.png');
-  background-size: 450px 300px;
+  background-size: 500% 500%;
   opacity: 0;
   transition: opacity 0.5s ease;
-  /* smooth fade-in */
+  background-size: 500% 500%;
+  background-repeat: no-repeat;
 }
 
 #game-over,
@@ -243,7 +207,6 @@ a {
   background: #687a6c;
 }
 
-/* 🔘 Menu button in top-right */
 .menu-button {
   position: absolute;
   top: 10px;
@@ -252,18 +215,12 @@ a {
   cursor: pointer;
   color: white;
   z-index: 100;
-  /* background: rgba(0, 0, 0, 0.5); */
   padding: 6px 10px;
   border-radius: 8px;
   user-select: none;
   transition: background 0.2s;
 }
 
-/* .menu-button:hover {
-  background: gray;
-} */
-
-/* 🧭 Pause menu overlay */
 #pause-menu {
   position: absolute;
   top: 50%;
@@ -299,7 +256,7 @@ a {
 
 #scoreboard {
   font-family: 'Courier New', Courier, monospace;
-  margin: 15px auto;   /* ⬅ centers table */
+  margin: 15px auto;
   border-collapse: collapse;
   color: white;
 }
@@ -326,7 +283,7 @@ a {
 #score-controls {
   display: flex;
   flex-direction: column;
-  align-items: center;   /* ⬅ centers children */
+  align-items: center;
 }
 
 #name-error , #length-error{
@@ -344,33 +301,34 @@ a {
   font-size: 1.4rem;
 }
 
-/* --------------------------
-   DEFAULT (Laptops / Tablets)
-   = Option B
---------------------------- */
-
-
-
-/* --------------------------
-   MOBILE  — Option A
-   Stack vertically
-   Trigger: screen width ≤ 768px
---------------------------- */
+.fps-counter {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  font-family: monospace;
+  font-size: 14px;
+  color: #00ff00;
+  background: rgba(0,0,0,0.6);
+  padding: 4px 8px;
+  border-radius: 4px;
+  z-index: 9999;
+  pointer-events: none;
+}
 
 @media (max-width: 699px) {
 
   .game {
-    flex-direction: column;      /* stack vertically */
+    flex-direction: column;
     height: auto;
   }
 
   .player {
     width: 100%;
-    height: 60vh;                /* shrink player area */
+    height: 60vh;
   }
 
   #player {
-    width: 150px;                /* scale player image */
+    width: 150px;
   }
 
   .board {
@@ -379,21 +337,18 @@ a {
     padding: 20px 0;
     margin-top: 10px;
 
-    /* strengthen mobile readability */
     border-radius: 12px;
     box-shadow:
       0 6px 14px rgba(0,0,0,0.35),
       inset 0 0 18px rgba(255,255,255,0.35);
   }
 
-  /* Castle grid responsiveness */
   .castle-container {
-    transform: scale(0.8);       /* shrink */
     transform-origin: top center;
     margin-top: 10px;
+     max-width: 300px;
   }
 
-  /* score/lives/time wrapping nicely */
   .try, .try2 {
     width: 80%;
     padding: 15px;
@@ -413,19 +368,12 @@ a {
   }
 }
 
-/* --------------------------
-   EXTRA SMALL MOBILE (≤ 450px)
---------------------------- */
-
 @media (max-width: 400px) {
 
   #player {
     width: 120px;
   }
 
-  .castle-container {
-    transform: scale(0.65);
-  }
 
   .pixel-heart {
     width: 38px;
@@ -442,18 +390,14 @@ a {
 
 }
 
-/* -----------------------------------------
-   EXTRA LARGE SCREENS (≥ 1440px)
-   Scale UI up
------------------------------------------- */
 @media (min-width: 1440px) {
 
   .player {
-    width: 70%;               /* give player more space */
+    width: 70%;
   }
 
   #player {
-    width: 260px;             /* make player image bigger */
+    width: 260px;
   }
 
   .board {
@@ -480,10 +424,9 @@ a {
     height: 75px;
   }
 
-  /* Castle grows */
   .castle-container {
-    transform: scale(1);
     transform-origin: top center;
+    max-width: 550px;
   }
 
   .enemy {
@@ -504,10 +447,6 @@ a {
   }
 }
 
-/* --------------------------
-   ULTRA-WIDE SCREENS (2560px+)
-   Make elements much larger
---------------------------- */
 @media (min-width: 2560px) {
 
   .player {
@@ -515,7 +454,7 @@ a {
   }
 
   #player {
-    width: 380px;         /* Bigger character */
+    width: 380px;
   }
 
   .enemy {
@@ -537,7 +476,6 @@ a {
       inset 0 0 40px rgba(255,255,255,0.5);
   }
 
-  /* Try boxes */
   .try, .try2 {
     width: 70%;
     padding: 30px 30px;
@@ -563,14 +501,11 @@ a {
     height: 100px;
   }
 
-  /* Castle (bottom graphics) */
   .castle-container {
-    transform: scale(1.6);
-    /* margin-top: 40px; */
     margin-bottom: 160px;
+    max-width: 700px;
   }
 
-  /* Popup Windows */
   #game-over,
   #won {
     padding: 40px;
@@ -585,7 +520,6 @@ a {
     border-radius: 12px;
   }
 
-  /* Pause Menu */
   #pause-menu {
     padding: 45px;
     border-radius: 25px;
@@ -597,7 +531,6 @@ a {
     border-radius: 12px;
   }
 
-  /* Menu button */
   .menu-button {
     font-size: 50px;
     padding: 12px 20px;

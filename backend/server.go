@@ -62,7 +62,6 @@ func StartGameHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Convert rank and score to integers
 	rankInt := 0
 	scoreInt := 0
 	fmt.Sscanf(rank, "%d", &rankInt)
@@ -79,18 +78,11 @@ func StartGameHandler(w http.ResponseWriter, r *http.Request) {
 	players = append(players, player)
 
 	UpdateRanks()
-	// percentile := Percentile(player)
 
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(player)
-	// json.NewEncoder(w).Encode(map[string]interface{}{
-	// 	"player":     player,
-	// 	"percentile": percentile,
-	// })
 
-	
-	
 }
 
 func PlayersHandler(w http.ResponseWriter, r *http.Request) {
@@ -104,7 +96,7 @@ func PlayersHandler(w http.ResponseWriter, r *http.Request) {
 
 	var result []Player
 	totalPages := 1
-	page := 0 // 0 means "no page param provided"
+	page := 0
 
 	if pageParam != "" {
 		fmt.Sscanf(pageParam, "%d", &page)
@@ -114,7 +106,6 @@ func PlayersHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if page > 0 {
-		// Pagination
 		start := (page - 1) * perPage
 		end := start + perPage
 		if start > len(players) {
@@ -126,23 +117,19 @@ func PlayersHandler(w http.ResponseWriter, r *http.Request) {
 		result = players[start:end]
 		totalPages = (len(players) + perPage - 1) / perPage
 	} else {
-		// No page param → return all players
 		page, _ = strconv.Atoi("-")
 		result = players
 	}
 
 	for i := range result {
 	result[i].Percentile = Percentile(result[i])
-	// println(result[i].Percentile)
 	}
-	// percentile := Percentile(player)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"page":       page,
 		"totalPages": totalPages,
 		"players":    result,
-		// "percentile": percentile,
 	})
 
 }
