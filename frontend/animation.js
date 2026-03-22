@@ -18,29 +18,29 @@ nameF();
 let playerName = "";
 
 document.getElementById('nameForm').addEventListener('submit', async function (e) {
-    e.preventDefault(); 
+  e.preventDefault();
 
-    playerName = document.getElementById('playerName').value.trim();
-    const error = document.getElementById('name-error');
-    const error2 = document.getElementById('length-error');
+  playerName = document.getElementById('playerName').value.trim();
+  const error = document.getElementById('name-error');
+  const error2 = document.getElementById('length-error');
 
-    if (playerName == "" ){
-      document.getElementById('name').style.display = 'block';
-      error.style.display = 'block';
-      return;
-    }
-    if (playerName.length > 20){
-      document.getElementById('name').style.display = 'block';
-      error2.style.display = 'block';
-      return;
-    }
+  if (playerName == "") {
+    document.getElementById('name').style.display = 'block';
+    error.style.display = 'block';
+    return;
+  }
+  if (playerName.length > 20) {
+    document.getElementById('name').style.display = 'block';
+    error2.style.display = 'block';
+    return;
+  }
 
-    
-    document.getElementById('name').style.display = 'none';
-    error.style.display = 'none';
-    error2.style.display = 'none';
-    isName = false;
-    startTimer();
+
+  document.getElementById('name').style.display = 'none';
+  error.style.display = 'none';
+  error2.style.display = 'none';
+  isName = false;
+  startTimer();
 });
 
 
@@ -84,7 +84,7 @@ let currentFPS = 0;
 
 function updateLives() {
   livesContainer.innerHTML = ' ';
-  
+
   for (let i = 0; i < lives; i++) {
     const heart = document.createElement('img');
     heart.src = '/frontend/images/heart.png';
@@ -168,7 +168,7 @@ function shoot() {
   const playerRect = player.getBoundingClientRect();
   const gameRect = gameContainer.getBoundingClientRect();
 
-  const bulletX = playerRect.left - gameRect.left + playerRect.width / 2 - 2; 
+  const bulletX = playerRect.left - gameRect.left + playerRect.width / 2 - 2;
   const bulletY = playerRect.top - gameRect.top - 10;
 
   bullet.style.left = `${bulletX}px`;
@@ -220,7 +220,7 @@ function moveEnemy(enemy) {
 
   function update(now) {
     if (!enemy.fallInterval.active) return;
-    if (isVictory || isPaused || isGameOver || isName) { 
+    if (isVictory || isPaused || isGameOver || isName) {
       requestAnimationFrame(update);
       return;
     }
@@ -328,7 +328,7 @@ async function victory() {
 
   const data = await res.json();
   playerId = data.id;
-
+  fetchPlayers(1);
   gameResult = "win";
   const victoryScreen = document.getElementById('won');
   const finalScore = document.getElementById('final');
@@ -348,7 +348,7 @@ async function gameOver() {
 
   const data = await res.json();
   playerId = data.id;
-  
+  fetchPlayers(1);
 
   gameResult = "lose";
   const gameOverScreen = document.getElementById('game-over');
@@ -429,7 +429,7 @@ const FRAME_DURATION = 1000 / TARGET_FPS;
 let nextFrameTime = 0;
 
 function gameLoop(now) {
-  
+
   if (!lastFrameTime) lastFrameTime = now;
   if (!nextFrameTime) nextFrameTime = now;
 
@@ -571,86 +571,90 @@ const perPage = 5;
 let perc = null;
 
 async function fetchPlayers(page) {
-    try {
-        const res = await fetch(`/api/players?page=${page}`);
-        const data = await res.json();
-        renderPlayers(data.players, data.page, data.totalPages);
-    } catch (err) {
-        console.error("Error fetching players:", err);
-    }
+  console.log("Fetching with playerId:", playerId);
+  try {
+    const res = await fetch(`/api/players?page=${page}&playerId=${playerId || ""}`);
+    const data = await res.json();
+    renderPlayers(data.players, data.page, data.totalPages, data.currentPlayer);
+    
+  } catch (err) {
+    console.error("Error fetching players:", err);
+  }
 }
 
 function ordinal(n) {
-    const s = ["th", "st", "nd", "rd"];
-    const v = n % 100;
-    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
-function renderPlayers(players, page, totalPages) {
-    const table = document.getElementById("scoreboard");
-    table.innerHTML = "";
+function renderPlayers(players, page, totalPages, currentPlayer) {
+  const table = document.getElementById("scoreboard");
+  table.innerHTML = "";
 
-    table.innerHTML += `<tr>
+  table.innerHTML += `<tr>
         <th>Rank</th>
         <th>Name</th>
         <th>Score</th>
         <th>Time</th>
     </tr>`;
 
-    players.forEach(p => {
-        table.innerHTML += `<tr>
+  players.forEach(p => {
+    table.innerHTML += `<tr>
             <td>${ordinal(p.Rank)}</td>
             <td>${p.name}</td>
             <td>${p.Score}</td>
             <td>${p.time}</td>
         </tr>`;
-    });
+  });
 
-    const currentPlayer = players.find(p => p.id === playerId);
-    const percPlayer = players.find(p => p.id === playerId)?.percentile;
+  // const currentPlayer = players.find(p => p.id === playerId);
+  // const percPlayer = players.find(p => p.id === playerId)?.percentile;
 
-    document.getElementById("page-info").textContent = `Page ${page} / ${totalPages}`;
+  document.getElementById("page-info").textContent = `Page ${page} / ${totalPages}`;
 
-    if (currentPlayer) {
-        document.getElementById("perc").textContent =
-            `Congrats ${playerName}, you are in the top ${percPlayer}%, at ${ordinal(currentPlayer.Rank)} position.`;
-    }
-
- }
+  const percEl = document.getElementById("perc");
+  if (currentPlayer) {
+    percEl.textContent =
+      `Congrats ${playerName}, you are in the top ${currentPlayer.percentile}%, at ${ordinal(currentPlayer.Rank)} position.`;
+  }  else {
+  percEl.textContent = "Loading..."; // or "Loading..." if you prefer
+}
+}
 
 document.getElementById("prev-page").addEventListener("click", () => {
-    if (currentPage > 1) {
-        currentPage--;
-        fetchPlayers(currentPage);
-    }
+  if (currentPage > 1) {
+    currentPage--;
+    fetchPlayers(currentPage);
+  }
 });
 
 document.getElementById("next-page").addEventListener("click", async () => {
-    const res = await fetch(`/api/players?page=${currentPage}`);
-    const data = await res.json();
-    if (currentPage < data.totalPages) {
-        currentPage++;
-        fetchPlayers(currentPage);
-    }
+  const res = await fetch(`/api/players?page=${currentPage}&playerId=${playerId}`);
+  const data = await res.json();
+  if (currentPage < data.totalPages) {
+    currentPage++;
+    fetchPlayers(currentPage);
+  }
 });
 
 document.querySelectorAll(".scoreboard-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.getElementById("won").style.display = "none";
-        document.getElementById("game-over").style.display = "none";
+  btn.addEventListener("click", () => {
+    document.getElementById("won").style.display = "none";
+    document.getElementById("game-over").style.display = "none";
+    document.getElementById("score-controls").style.display = "block";
 
-        document.getElementById("score-controls").style.display = "block";
-
-        fetchPlayers(currentPage);
-    });
+    currentPage = 1;
+    fetchPlayers(currentPage);
+  });
 });
 
 document.getElementById("close-scoreboard").addEventListener("click", () => {
-    if (gameResult === "win") {
-        document.getElementById("won").style.display = "block";
-    } else if (gameResult === "lose") {
-        document.getElementById("game-over").style.display = "block";
-    }
+  if (gameResult === "win") {
+    document.getElementById("won").style.display = "block";
+  } else if (gameResult === "lose") {
+    document.getElementById("game-over").style.display = "block";
+  }
 
-    document.getElementById("score-controls").style.display = "none";
+  document.getElementById("score-controls").style.display = "none";
 });

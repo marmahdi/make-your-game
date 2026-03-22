@@ -9,11 +9,11 @@ import (
 )
 
 type Player struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Rank  int    `json:"Rank"`
-	Score int    `json:"Score"`
-	Time  string `json:"time"`
+	ID         int    `json:"id"`
+	Name       string `json:"name"`
+	Rank       int    `json:"Rank"`
+	Score      int    `json:"Score"`
+	Time       string `json:"time"`
 	Percentile int    `json:"percentile"`
 }
 
@@ -48,7 +48,6 @@ func StartGameHandler(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 	name := r.FormValue("playerName")
 
-	
 	score := r.FormValue("score")
 	rank := r.FormValue("rank")
 	time := r.FormValue("time")
@@ -78,7 +77,6 @@ func StartGameHandler(w http.ResponseWriter, r *http.Request) {
 	players = append(players, player)
 
 	UpdateRanks()
-
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(player)
@@ -122,14 +120,32 @@ func PlayersHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for i := range result {
-	result[i].Percentile = Percentile(result[i])
+		result[i].Percentile = Percentile(result[i])
+	}
+
+	playerIDParam := r.URL.Query().Get("playerId")
+	fmt.Println("Received playerId:", playerIDParam)
+	var currentPlayer *Player
+
+	if playerIDParam != "" {
+		pid, err := strconv.Atoi(playerIDParam)
+		if err == nil {
+			for i := range players {
+				if players[i].ID == pid {
+					players[i].Percentile = Percentile(players[i])
+					currentPlayer = &players[i] // ✅ FIX: reference real slice item
+					break
+				}
+			}
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"page":       page,
-		"totalPages": totalPages,
-		"players":    result,
+		"page":          page,
+		"totalPages":    totalPages,
+		"players":       result,
+		"currentPlayer": currentPlayer,
 	})
 
 }
